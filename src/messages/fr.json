@@ -1,0 +1,76 @@
+{
+  "brand": {
+    "name": "Tenue Pro",
+    "subtitle": "Suivi Sous-traitants",
+    "announcement": "Impression Logo disponible • Suivi Sous-traitants Tenue Pro"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "subcontractors": "Sous-traitants",
+    "orders": "Commandes",
+    "production": "Production",
+    "materials": "Matières",
+    "quality": "Qualité",
+    "finances": "Finances",
+    "reports": "Rapports",
+    "notifications": "Alertes",
+    "admin": "Administration",
+    "portal": "Portail Atelier",
+    "logout": "Déconnexion"
+  },
+  "common": {
+    "search": "Rechercher...",
+    "filter": "Filtrer",
+    "exportCsv": "Exporter CSV",
+    "create": "Créer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "view": "Voir",
+    "status": "Statut",
+    "actions": "Actions",
+    "loading": "Chargement en cours...",
+    "empty": "Aucune donnée disponible",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "total": "Total",
+    "date": "Date",
+    "deadline": "Échéance",
+    "notes": "Notes",
+    "all": "Tous",
+    "late": "En retard",
+    "pieces": "pièces"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "ordersInProgress": "Commandes en cours",
+    "lateOrders": "Commandes en retard",
+    "dueThisWeek": "Échéances cette semaine",
+    "openQualityIssues": "Anomalies qualité",
+    "pendingPayments": "Paiements en attente",
+    "alerts": "Alertes prioritaires",
+    "onTimeBySubcontractor": "Taux de livraison à temps (%)",
+    "defectTrend": "Évolution taux de défauts (%)",
+    "loadVsCapacity": "Charge vs Capacité (pièces/sem.)"
+  },
+  "portal": {
+    "title": "Portail Sous-traitant",
+    "myOrders": "Mes commandes",
+    "myInvoices": "Mes factures",
+    "acceptOrder": "Accepter la commande",
+    "refuseOrder": "Refuser",
+    "confirmMaterials": "Confirmer réception matières",
+    "readyForInspection": "Déclarer prêt pour contrôle",
+    "updateProgress": "Mettre à jour l'avancement"
+  },
+  "login": {
+    "title": "Connexion",
+    "subtitle": "Accédez à l'espace de suivi sous-traitants Tenue Pro",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "invalid": "Email ou mot de passe incorrect.",
+    "rateLimited": "Trop de tentatives. Veuillez réessayer dans quelques minutes."
+  }
+}

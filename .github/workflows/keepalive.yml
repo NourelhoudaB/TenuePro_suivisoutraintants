@@ -1,0 +1,21 @@
+name: Keep-Alive Ping & Daily Alerts
+
+on:
+  schedule:
+    # Ping every 10 minutes to prevent Render cold sleep & Supabase inactivity pause
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL secret not set; skipping keep-alive ping."
+            exit 0
+          fi
+          curl -fsS --max-time 60 "$APP_URL/api/health"

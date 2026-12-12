@@ -1,0 +1,76 @@
+{
+  "brand": {
+    "name": "Tenue Pro",
+    "subtitle": "متابعة المناولين",
+    "announcement": "طباعة وتطريز الشعارات متوفرة • نظام متابعة المناولين Tenue Pro"
+  },
+  "nav": {
+    "dashboard": "لوحة القيادة",
+    "subcontractors": "المناولون",
+    "orders": "الطلبيات",
+    "production": "الإنتاج",
+    "materials": "المواد الأولية",
+    "quality": "الجودة",
+    "finances": "المالية",
+    "reports": "التقارير",
+    "notifications": "التنبيهات",
+    "admin": "الإدارة",
+    "portal": "بوابة الورشة",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "search": "بحث...",
+    "filter": "تصفية",
+    "exportCsv": "تصدير CSV",
+    "create": "إضافة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "view": "عرض",
+    "status": "الحالة",
+    "actions": "إجراءات",
+    "loading": "جاري التحميل...",
+    "empty": "لا توجد بيانات متاحة",
+    "confirm": "تأكيد",
+    "back": "رجوع",
+    "total": "المجموع",
+    "date": "التاريخ",
+    "deadline": "الموعد النهائي",
+    "notes": "ملاحظات",
+    "all": "الكل",
+    "late": "متأخرة",
+    "pieces": "قطعة"
+  },
+  "dashboard": {
+    "title": "لوحة القيادة",
+    "ordersInProgress": "طلبيات قيد الإنجاز",
+    "lateOrders": "طلبيات متأخرة",
+    "dueThisWeek": "مستحقة هذا الأسبوع",
+    "openQualityIssues": "مشاكل الجودة المفتوحة",
+    "pendingPayments": "دفعات معلقة",
+    "alerts": "التنبيهات ذات الأولوية",
+    "onTimeBySubcontractor": "نسبة التسليم في الوقت (%)",
+    "defectTrend": "تطور نسبة العيوب (%)",
+    "loadVsCapacity": "الحمل مقابل القدرة الإنتاجية"
+  },
+  "portal": {
+    "title": "بوابة المناول",
+    "myOrders": "طلبياتي",
+    "myInvoices": "فواتيري",
+    "acceptOrder": "قبول الطلبية",
+    "refuseOrder": "رفض",
+    "confirmMaterials": "تأكيد استلام المواد",
+    "readyForInspection": "جاهز لمراقبة الجودة",
+    "updateProgress": "تحديث التقدم"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "subtitle": "الدخول إلى فضاء متابعة المناولين Tenue Pro",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "rateLimited": "محاولات كثيرة جداً. يرجى المحاولة بعد بضع دقائق."
+  }
+}

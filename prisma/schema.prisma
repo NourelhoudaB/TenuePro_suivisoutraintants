@@ -1,0 +1,627 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  ADMIN
+  PRODUCTION_MANAGER
+  QUALITY_CONTROLLER
+  STOREKEEPER
+  ACCOUNTANT
+  SUBCONTRACTOR
+}
+
+enum SubcontractorStatus {
+  ACTIVE
+  SUSPENDED
+  BLACKLISTED
+}
+
+enum DocumentType {
+  RNE
+  PATENTE
+  CNSS
+  ASSURANCE
+  CONTRAT
+  RIB
+  OTHER
+}
+
+enum ProductCategory {
+  BLOUSE
+  CHEF
+  COIFFURE
+  TABLIER
+  FEMME_DE_SERVICE
+  TSHIRT_PULL
+  MEDICAL
+  INDUSTRIEL
+  AGRICULTURE
+  ACCESSOIRE
+}
+
+enum DeliveryCondition {
+  PACKED_READY
+  NEEDS_PACKAGING
+  NEEDS_FINITION
+  SEMI_FINISHED
+  INCOMPLETE_MISSING_PARTS
+}
+
+enum OrderStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REFUSED
+  MATERIAL_DELIVERED
+  IN_PRODUCTION
+  READY_FOR_INSPECTION
+  INSPECTED
+  DELIVERED
+  INVOICED
+  PAID
+  CANCELLED
+}
+
+enum OrderPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ProductionStage {
+  COUPE
+  ASSEMBLAGE
+  BRODERIE_IMPRESSION
+  FINITION
+  REPASSAGE
+  EMBALLAGE
+}
+
+enum StageStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum MaterialCategory {
+  FABRIC
+  ZIPPER
+  BUTTON
+  LABEL
+  THREAD
+  INTERLINING
+  PACKAGING
+  OTHER
+}
+
+enum MaterialUnit {
+  METER
+  PIECE
+  SPOOL
+  KG
+  ROLL
+}
+
+enum MaterialMovementType {
+  SENT
+  RETURNED
+  CONSUMED
+  WASTE
+  ADJUSTMENT
+}
+
+enum InspectionDecision {
+  ACCEPTED
+  REWORK
+  REJECTED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  DISPUTED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  VIREMENT
+  CHEQUE
+  ESPECES
+  TRAITE
+}
+
+enum DeductionReason {
+  DEFECTS
+  LOST_MATERIAL
+  DELAY
+  OTHER
+}
+
+enum NotificationType {
+  LATE_ORDER
+  EXPIRING_DOC
+  QUALITY_ISSUE
+  PAYMENT_DUE
+  ORDER_UPDATE
+  MESSAGE
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  passwordHash    String
+  role            UserRole  @default(PRODUCTION_MANAGER)
+  phone           String?
+  locale          String    @default("fr")
+  isActive        Boolean   @default(true)
+  subcontractorId String?
+  subcontractor   Subcontractor? @relation(fields: [subcontractorId], references: [id], onDelete: SetNull)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  createdOrders       SubcontractOrder[]   @relation("OrderCreatedBy")
+  statusChanges       OrderStatusHistory[]
+  stageUpdates        OrderStageProgress[]
+  materialMovements   MaterialMovement[]
+  inspections         QualityInspection[]
+  recordedPayments    Payment[]
+  createdDeductions   Deduction[]
+  notifications       Notification[]
+  comments            Comment[]
+  auditLogs           AuditLog[]
+
+  @@index([role])
+  @@index([subcontractorId])
+}
+
+model Subcontractor {
+  id                   String              @id @default(cuid())
+  code                 String              @unique
+  companyName          String
+  specialties          String[]
+  matriculeFiscal      String?
+  rne                  String?
+  contactName          String
+  contactPhone         String
+  contactEmail         String?
+  whatsappPhone        String?
+  secondaryContact     String?
+  address              String?
+  governorate          String
+  rib                  String?
+  bankName             String?
+  machinesCount        Int                 @default(0)
+  workersCount         Int                 @default(0)
+  dailyCapacityPieces  Int                 @default(50)
+  status               SubcontractorStatus @default(ACTIVE)
+  score                Float               @default(80)
+  qualityScore         Float               @default(80)
+  deliveryScore        Float               @default(80)
+  onboardingChecklist  Json?
+  notes                String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  users             User[]
+  documents         SubcontractorDocument[]
+  orders            SubcontractOrder[]
+  materialMovements MaterialMovement[]
+  inspections       QualityInspection[]
+  priceLists        SubcontractorPriceList[]
+  invoices          Invoice[]
+  payments          Payment[]
+  deductions        Deduction[]
+
+  @@index([status])
+  @@index([governorate])
+  @@index([score])
+}
+
+model SubcontractorDocument {
+  id              String        @id @default(cuid())
+  subcontractorId String
+  subcontractor   Subcontractor @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
+  type            DocumentType
+  title           String
+  filePath        String
+  fileSize        Int?
+  mimeType        String?
+  expiryDate      DateTime?
+  verified        Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+
+  @@index([subcontractorId])
+  @@index([expiryDate])
+}
+
+model ProductModel {
+  id               String          @id @default(cuid())
+  code             String          @unique
+  name             String
+  category         ProductCategory
+  description      String?
+  hasEmbroidery    Boolean         @default(false)
+  hasPrinting      Boolean         @default(false)
+  techPackPath     String?
+  sizeChart           Json?
+  defaultNomenclature Json?
+  defaultOperations   Json?
+  defaultUnitPrice    Float           @default(0)
+  sizes            String[]
+  colors           String[]
+  isActive         Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  bomItems   BomItem[]
+  orders     SubcontractOrder[]
+  priceLists SubcontractorPriceList[]
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model BomItem {
+  id               String       @id @default(cuid())
+  productModelId   String
+  productModel     ProductModel @relation(fields: [productModelId], references: [id], onDelete: Cascade)
+  materialId       String
+  material         Material     @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  quantityPerPiece Float
+  wastePercent     Float        @default(5)
+  notes            String?
+
+  @@unique([productModelId, materialId])
+  @@index([productModelId])
+  @@index([materialId])
+}
+
+model ClientOrder {
+  id            String             @id @default(cuid())
+  reference     String             @unique
+  clientName    String
+  clientPhone   String?
+  deadline      DateTime?
+  totalQuantity Int                @default(0)
+  notes         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  subcontractOrders SubcontractOrder[]
+}
+
+model SubcontractOrder {
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  clientOrderId     String?
+  clientOrder       ClientOrder?  @relation(fields: [clientOrderId], references: [id], onDelete: SetNull)
+  productModelId    String
+  productModel      ProductModel  @relation(fields: [productModelId], references: [id], onDelete: Restrict)
+  subcontractorId   String
+  subcontractor     Subcontractor @relation(fields: [subcontractorId], references: [id], onDelete: Restrict)
+  status            OrderStatus   @default(DRAFT)
+  priority          OrderPriority @default(NORMAL)
+  quantityMatrix    Json
+  totalQuantity     Int
+  deliveredQuantity Int           @default(0)
+  unitPrice         Float
+  totalAmount       Float
+  currency          String        @default("TND")
+  deadline          DateTime
+  sentAt            DateTime?
+  acceptedAt        DateTime?
+  completedAt       DateTime?
+  techPackPath              String?
+  instructions              String?
+  expectedDeliveryCondition DeliveryCondition @default(PACKED_READY)
+  orderNomenclature         Json?
+  assignedOperations        Json?
+  deliveryConditions        String?
+  nonComplianceConsequences String?
+  reworkCount               Int           @default(0)
+  createdById       String
+  createdBy         User          @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  statusHistory     OrderStatusHistory[]
+  stages            OrderStageProgress[]
+  deliveries        DeliveryRecord[]
+  materialMovements MaterialMovement[]
+  inspections       QualityInspection[]
+  invoices          Invoice[]
+  deductions        Deduction[]
+  comments          Comment[]
+
+  @@index([status])
+  @@index([subcontractorId])
+  @@index([productModelId])
+  @@index([deadline])
+  @@index([createdAt])
+}
+
+model OrderStatusHistory {
+  id          String           @id @default(cuid())
+  orderId     String
+  order       SubcontractOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  reason      String?
+  changedById String
+  changedBy   User             @relation(fields: [changedById], references: [id], onDelete: Restrict)
+  createdAt   DateTime         @default(now())
+
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model OrderStageProgress {
+  id                String           @id @default(cuid())
+  orderId           String
+  order             SubcontractOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stage             ProductionStage
+  targetQuantity    Int
+  completedQuantity Int              @default(0)
+  status            StageStatus      @default(PENDING)
+  startedAt         DateTime?
+  completedAt       DateTime?
+  photoPaths        String[]
+  notes             String?
+  updatedById       String?
+  updatedBy         User?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([orderId, stage])
+  @@index([orderId])
+}
+
+model DeliveryRecord {
+  id                   String            @id @default(cuid())
+  orderId              String
+  order                SubcontractOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  deliveryNumber       String            @unique
+  quantity             Int
+  isPartial            Boolean           @default(false)
+  receivedCondition    DeliveryCondition @default(PACKED_READY)
+  isConditionCompliant Boolean           @default(true)
+  missingDetails       Json?
+  consequenceApplied   String?
+  deductionAmount      Float             @default(0)
+  notes                String?
+  deliveredAt          DateTime          @default(now())
+
+  @@index([orderId])
+}
+
+model Material {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  name         String
+  category     MaterialCategory
+  unit         MaterialUnit     @default(METER)
+  color        String?
+  currentStock Float            @default(0)
+  minStock     Float            @default(10)
+  unitCost     Float            @default(0)
+  supplier     String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  bomItems  BomItem[]
+  movements MaterialMovement[]
+
+  @@index([category])
+}
+
+model MaterialMovement {
+  id                       String               @id @default(cuid())
+  materialId               String
+  material                 Material             @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  subcontractorId          String?
+  subcontractor            Subcontractor?       @relation(fields: [subcontractorId], references: [id], onDelete: SetNull)
+  orderId                  String?
+  order                    SubcontractOrder?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  type                     MaterialMovementType
+  quantity                 Float
+  confirmedBySubcontractor Boolean              @default(false)
+  confirmedAt              DateTime?
+  notes                    String?
+  createdById              String
+  createdBy                User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt                DateTime             @default(now())
+
+  @@index([materialId])
+  @@index([subcontractorId])
+  @@index([orderId])
+  @@index([type])
+}
+
+model QualityInspection {
+  id                  String             @id @default(cuid())
+  inspectionNumber    String             @unique
+  orderId             String
+  order               SubcontractOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  subcontractorId     String
+  subcontractor       Subcontractor      @relation(fields: [subcontractorId], references: [id], onDelete: Restrict)
+  inspectorId         String
+  inspector           User               @relation(fields: [inspectorId], references: [id], onDelete: Restrict)
+  lotSize             Int
+  sampleSize          Int
+  aqlLevel            String             @default("2.5")
+  maxAllowedDefects   Int                @default(2)
+  criticalDefects     Int                @default(0)
+  majorDefects        Int                @default(0)
+  minorDefects        Int                @default(0)
+  checklist           Json
+  defects             Json?
+  photoPaths          String[]
+  decision            InspectionDecision
+  nonConformityReport String?
+  correctiveAction    String?
+  inspectedAt         DateTime           @default(now())
+  createdAt           DateTime           @default(now())
+
+  @@index([orderId])
+  @@index([subcontractorId])
+  @@index([decision])
+  @@index([inspectedAt])
+}
+
+model SubcontractorPriceList {
+  id              String        @id @default(cuid())
+  subcontractorId String
+  subcontractor   Subcontractor @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
+  productModelId  String?
+  productModel    ProductModel? @relation(fields: [productModelId], references: [id], onDelete: SetNull)
+  operation       String
+  unitPrice       Float
+  currency        String        @default("TND")
+  validFrom       DateTime      @default(now())
+  validUntil      DateTime?
+  notes           String?
+
+  @@index([subcontractorId])
+  @@index([productModelId])
+}
+
+model Invoice {
+  id              String            @id @default(cuid())
+  invoiceNumber   String            @unique
+  subcontractorId String
+  subcontractor   Subcontractor     @relation(fields: [subcontractorId], references: [id], onDelete: Restrict)
+  orderId         String?
+  order           SubcontractOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  issueDate       DateTime          @default(now())
+  dueDate         DateTime
+  subtotal        Float
+  taxRate         Float             @default(19)
+  taxAmount       Float
+  deductionsTotal Float             @default(0)
+  totalAmount     Float
+  paidAmount      Float             @default(0)
+  status          InvoiceStatus     @default(PENDING)
+  filePath        String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  payments   Payment[]
+  deductions Deduction[]
+
+  @@index([subcontractorId])
+  @@index([orderId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  invoiceId       String
+  invoice         Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  subcontractorId String
+  subcontractor   Subcontractor @relation(fields: [subcontractorId], references: [id], onDelete: Restrict)
+  amount          Float
+  paymentDate     DateTime      @default(now())
+  method          PaymentMethod @default(VIREMENT)
+  reference       String?
+  notes           String?
+  recordedById    String
+  recordedBy      User          @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt       DateTime      @default(now())
+
+  @@index([invoiceId])
+  @@index([subcontractorId])
+  @@index([paymentDate])
+}
+
+model Deduction {
+  id              String            @id @default(cuid())
+  invoiceId       String?
+  invoice         Invoice?          @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  orderId         String?
+  order           SubcontractOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  subcontractorId String
+  subcontractor   Subcontractor     @relation(fields: [subcontractorId], references: [id], onDelete: Restrict)
+  reason          DeductionReason
+  amount          Float
+  description     String
+  createdById     String
+  createdBy       User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt       DateTime          @default(now())
+
+  @@index([subcontractorId])
+  @@index([invoiceId])
+  @@index([orderId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model Comment {
+  id         String           @id @default(cuid())
+  orderId    String
+  order      SubcontractOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User             @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  content    String
+  isInternal Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}

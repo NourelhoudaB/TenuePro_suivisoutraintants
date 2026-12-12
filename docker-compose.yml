@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tenuepro_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tenuepro
+      POSTGRES_PASSWORD: tenuepro_dev_password
+      POSTGRES_DB: tenuepro_suivisout
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tenuepro -d tenuepro_suivisout"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tenuepro_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://tenuepro:tenuepro_dev_password@postgres:5432/tenuepro_suivisout"
+      DIRECT_URL: "postgresql://tenuepro:tenuepro_dev_password@postgres:5432/tenuepro_suivisout"
+      AUTH_SECRET: "${AUTH_SECRET:-local-dev-secret-change-me-in-production}"
+      AUTH_URL: "${AUTH_URL:-http://localhost:3000}"
+      AUTH_TRUST_HOST: "true"
+      APP_URL: "${APP_URL:-http://localhost:3000}"
+      SUPABASE_URL: "${SUPABASE_URL:-}"
+      SUPABASE_SERVICE_ROLE_KEY: "${SUPABASE_SERVICE_ROLE_KEY:-}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      CRON_SECRET: "${CRON_SECRET:-local-cron-secret}"
+
+volumes:
+  postgres_data:
