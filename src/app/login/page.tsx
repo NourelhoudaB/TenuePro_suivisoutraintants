@@ -8,6 +8,8 @@ import { Lock, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { LocaleSwitcher } from '@/components/layout/locale-switcher';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -58,6 +60,11 @@ function LoginFormInner() {
         </p>
       </div>
 
+      <div className="flex justify-end items-center gap-2 px-4 pt-3">
+        <LocaleSwitcher />
+        <ThemeToggle />
+      </div>
+
       <div className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center">
@@ -73,9 +80,7 @@ function LoginFormInner() {
           <Card className="border-gray-200 shadow-md">
             <CardHeader>
               <CardTitle>{t('title')}</CardTitle>
-              <CardDescription>
-                Utilisez vos identifiants internes Tenue Pro ou votre accès atelier sous-traitant.
-              </CardDescription>
+              <CardDescription>{t('description')}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">

@@ -44,12 +44,20 @@
   },
   "dashboard": {
     "title": "لوحة القيادة",
+    "subtitle": "نظرة شاملة وفورية على عمليات المناولة في Tenue Pro",
+    "newOrder": "طلبية جديدة",
     "ordersInProgress": "طلبيات قيد الإنجاز",
     "lateOrders": "طلبيات متأخرة",
     "dueThisWeek": "مستحقة هذا الأسبوع",
     "openQualityIssues": "مشاكل الجودة المفتوحة",
     "pendingPayments": "دفعات معلقة",
     "alerts": "التنبيهات ذات الأولوية",
+    "lateOrdersDesc": "متابعة فورية مطلوبة مع الورشات",
+    "noLateOrders": "لا توجد طلبيات متأخرة حالياً.",
+    "expiringDocs": "وثائق تنتهي صلاحيتها (≤ 30 يوماً)",
+    "expiringDocsDesc": "السجل الوطني، الباتيندا، الضمان الاجتماعي والتأمين",
+    "allDocsUpToDate": "جميع الوثائق الإدارية محينة.",
+    "viewAll": "عرض الكل",
     "onTimeBySubcontractor": "نسبة التسليم في الوقت (%)",
     "defectTrend": "تطور نسبة العيوب (%)",
     "loadVsCapacity": "الحمل مقابل القدرة الإنتاجية"
@@ -67,6 +75,7 @@
   "login": {
     "title": "تسجيل الدخول",
     "subtitle": "الدخول إلى فضاء متابعة المناولين Tenue Pro",
+    "description": "استعمل بيانات الدخول الداخلية لـ Tenue Pro أو حساب ورشة المناول.",
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
     "submit": "دخول",

@@ -2,21 +2,22 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Bell,
   Menu,
   X,
   LogOut,
-  Globe,
   MessageCircle,
   AlertTriangle,
 } from 'lucide-react';
 import type { UserRole } from '@prisma/client';
 import { cn, buildWhatsAppLink } from '@/lib/utils';
 import { ROLE_LABELS_FR } from '@/lib/permissions';
+import { LocaleSwitcher } from '@/components/layout/locale-switcher';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 interface AppShellProps {
   user: {
@@ -37,9 +38,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const t = useTranslations();
-  const locale = useLocale();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   // Register PWA service worker
@@ -63,16 +62,6 @@ export function AppShell({
     ];
     return items.filter((item) => item.roles.includes(user.role));
   }, [user.role, t]);
-
-  const toggleLocale = async () => {
-    const nextLocale = locale === 'fr' ? 'ar' : 'fr';
-    await fetch('/api/locale', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale: nextLocale }),
-    });
-    router.refresh();
-  };
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '21671000000';
   const whatsappUrl = buildWhatsAppLink(
@@ -137,17 +126,10 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Right: Language, Alerts, Profile, Logout */}
+          {/* Right: Language, Theme, Alerts, Profile, Logout */}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              title={locale === 'fr' ? 'Passer en Arabe (RTL)' : 'Passer en Français'}
-              className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              <Globe className="h-3.5 w-3.5 text-brand-red" />
-              {locale === 'fr' ? 'AR' : 'FR'}
-            </button>
+            <LocaleSwitcher />
+            <ThemeToggle />
 
             <Link
               href="/notifications"

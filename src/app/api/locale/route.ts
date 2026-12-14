@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 const schema = z.object({
-  locale: z.enum(['fr', 'ar']),
+  locale: z.enum(['fr', 'en', 'ar']),
 });
 
 export async function POST(request: Request) {

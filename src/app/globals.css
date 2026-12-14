@@ -24,16 +24,45 @@
     --radius: 0.375rem;
   }
 
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 11%;
+    --card-foreground: 210 40% 96%;
+    --primary: 0 72.2% 50.6%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 35% 15%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 0 50% 16%;
+    --accent-foreground: 0 90% 75%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 25% 20%;
+    --input: 217 25% 22%;
+    --ring: 0 72.2% 50.6%;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-white text-gray-900 antialiased;
+    @apply bg-white text-gray-900 antialiased transition-colors duration-150;
+  }
+
+  .dark body {
+    background-color: #0b0f19;
+    color: #f3f4f6;
   }
 
   h1, h2, h3 {
     @apply font-serif tracking-tight text-gray-950;
+  }
+
+  .dark h1, .dark h2, .dark h3 {
+    color: #f9fafb;
   }
 
   [dir="rtl"] body,
@@ -42,4 +71,69 @@
   [dir="rtl"] h3 {
     font-family: var(--font-arabic), var(--font-sans), Tahoma, sans-serif;
   }
+}
+
+/* Global Dark Mode polish for cards, tables, modals, inputs, and headers */
+.dark .bg-white,
+.dark .bg-white\/95 {
+  background-color: #111827 !important;
+  color: #f3f4f6;
+}
+
+.dark .bg-gray-50,
+.dark .bg-gray-50\/40,
+.dark .bg-gray-50\/50,
+.dark .bg-gray-50\/60,
+.dark .bg-gray-50\/70 {
+  background-color: #1f2937 !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #374151 !important;
+}
+
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300 {
+  border-color: #374151 !important;
+}
+
+.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1f2937 !important;
+}
+
+.dark .text-gray-950,
+.dark .text-gray-900,
+.dark .text-gray-800 {
+  color: #f3f4f6 !important;
+}
+
+.dark .text-gray-700,
+.dark .text-gray-600 {
+  color: #d1d5db !important;
+}
+
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #9ca3af !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0f172a !important;
+  color: #f9fafb !important;
+  border-color: #374151 !important;
+}
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-50\/70:hover,
+.dark .hover\:bg-gray-100:hover {
+  background-color: #1f2937 !important;
+}
+
+.dark img[src="/tenuepro-logo.svg"] {
+  background-color: #ffffff;
+  border-radius: 6px;
+  padding: 2px 8px;
 }

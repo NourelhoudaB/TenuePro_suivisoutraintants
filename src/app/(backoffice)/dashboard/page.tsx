@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import {
   AlertTriangle,
   CalendarClock,
@@ -19,6 +20,8 @@ import { ORDER_STATUS_LABELS_FR, ORDER_STATUS_BADGE_VARIANT } from '@/lib/order-
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
+  const t = await getTranslations('dashboard');
+  const tNav = await getTranslations('nav');
   const now = new Date();
   const in7Days = new Date(now.getTime() + 7 * 86400000);
   const in30Days = new Date(now.getTime() + 30 * 86400000);
@@ -123,35 +126,35 @@ export default async function DashboardPage() {
 
   const kpis = [
     {
-      label: 'Commandes en cours',
+      label: t('ordersInProgress'),
       value: String(ordersInProgress),
       icon: ClipboardList,
       tone: 'text-gray-900',
       href: '/orders',
     },
     {
-      label: 'Commandes en retard',
+      label: t('lateOrders'),
       value: String(lateOrders.length),
       icon: AlertTriangle,
       tone: lateOrders.length > 0 ? 'text-brand-red' : 'text-emerald-700',
       href: '/production',
     },
     {
-      label: 'Échéances (7 jours)',
+      label: t('dueThisWeek'),
       value: String(dueThisWeekCount),
       icon: CalendarClock,
       tone: 'text-amber-700',
       href: '/production',
     },
     {
-      label: 'Anomalies qualité',
+      label: t('openQualityIssues'),
       value: String(openQualityIssues),
       icon: ShieldAlert,
       tone: openQualityIssues > 0 ? 'text-brand-red' : 'text-emerald-700',
       href: '/quality',
     },
     {
-      label: 'Paiements en attente',
+      label: t('pendingPayments'),
       value: formatCurrency(pendingPaymentsTotal),
       icon: CreditCard,
       tone: 'text-gray-900',
@@ -164,17 +167,15 @@ export default async function DashboardPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Tableau de bord</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Vue d’ensemble de la sous-traitance Tenue Pro en temps réel
-          </p>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/orders">
-            <Button>Nouvelle commande</Button>
+            <Button>{t('newOrder')}</Button>
           </Link>
           <Link href="/subcontractors">
-            <Button variant="outline">Sous-traitants</Button>
+            <Button variant="outline">{tNav('subcontractors')}</Button>
           </Link>
         </div>
       </div>

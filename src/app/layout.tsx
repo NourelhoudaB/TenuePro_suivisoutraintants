@@ -51,9 +51,17 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
+      suppressHydrationWarning
       className={`${inter.variable} ${libreBaskerville.variable} ${notoArabic.variable}`}
     >
-      <body className="min-h-screen bg-white font-sans text-gray-900">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('tenuepro-theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-white font-sans text-gray-900 dark:bg-[#0b0f19] dark:text-gray-100">
         <NextIntlClientProvider messages={messages}>
           {children}
           <Toaster position="top-right" richColors closeButton />

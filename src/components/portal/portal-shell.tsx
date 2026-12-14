@@ -2,11 +2,12 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Globe, LogOut, ClipboardList, Receipt, MessageCircle } from 'lucide-react';
-import { cn, buildWhatsAppLink } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import { LogOut, ClipboardList, Receipt, MessageCircle } from 'lucide-react';
+import { buildWhatsAppLink } from '@/lib/utils';
+import { LocaleSwitcher } from '@/components/layout/locale-switcher';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 export function PortalShell({
   userName,
@@ -17,8 +18,6 @@ export function PortalShell({
   companyName: string;
   children: React.ReactNode;
 }) {
-  const locale = useLocale();
-  const router = useRouter();
   const t = useTranslations();
 
   React.useEffect(() => {
@@ -26,16 +25,6 @@ export function PortalShell({
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   }, []);
-
-  const toggleLocale = async () => {
-    const next = locale === 'fr' ? 'ar' : 'fr';
-    await fetch('/api/locale', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale: next }),
-    });
-    router.refresh();
-  };
 
   const waUrl = buildWhatsAppLink(
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '21671000000',
@@ -60,16 +49,8 @@ export function PortalShell({
             <span className="hidden sm:inline text-xs font-medium text-gray-600">
               {companyName} ({userName})
             </span>
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700'
-              )}
-            >
-              <Globe className="h-3.5 w-3.5 text-brand-red" />
-              {locale === 'fr' ? 'AR' : 'FR'}
-            </button>
+            <LocaleSwitcher />
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: '/login' })}
