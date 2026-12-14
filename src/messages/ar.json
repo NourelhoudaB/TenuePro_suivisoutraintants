@@ -5,6 +5,11 @@
     "announcement": "طباعة وتطريز الشعارات متوفرة • نظام متابعة المناولين Tenue Pro"
   },
   "nav": {
+    "groupOverview": "القيادة والمتابعة",
+    "groupOperations": "العمليات",
+    "groupQualityStock": "المخزون والجودة",
+    "groupFinance": "المالية والتقارير",
+    "groupSystem": "النظام",
     "dashboard": "لوحة القيادة",
     "subcontractors": "المناولون",
     "orders": "الطلبيات",

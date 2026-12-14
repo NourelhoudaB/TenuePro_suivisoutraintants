@@ -5,6 +5,11 @@
     "announcement": "Logo Printing & Embroidery Available • Tenue Pro Subcontractor Tracking"
   },
   "nav": {
+    "groupOverview": "Overview",
+    "groupOperations": "Operations",
+    "groupQualityStock": "Stock & Quality",
+    "groupFinance": "Finance & Reports",
+    "groupSystem": "System",
     "dashboard": "Dashboard",
     "subcontractors": "Subcontractors",
     "orders": "Orders",

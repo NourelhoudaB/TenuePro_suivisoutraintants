@@ -181,42 +181,59 @@ export default async function DashboardPage() {
       </div>
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <Link key={kpi.label} href={kpi.href}>
-              <Card className="hover:border-brand-red/40 transition-colors h-full">
-                <CardContent className="p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-gray-500">{kpi.label}</span>
-                    <Icon className={`h-4 w-4 ${kpi.tone}`} />
-                  </div>
-                  <p className={`mt-2 text-2xl font-bold ${kpi.tone}`}>{kpi.value}</p>
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+      <section className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {kpis.map((kpi, idx) => {
+            const Icon = kpi.icon;
+            const isAlert = (idx === 1 && lateOrders.length > 0) || (idx === 3 && openQualityIssues > 0);
+            return (
+              <Link key={kpi.label} href={kpi.href}>
+                <Card
+                  className={`h-full transition-all hover:shadow-md hover:border-brand-red/50 border-t-4 ${
+                    isAlert ? 'border-t-brand-red' : idx === 2 ? 'border-t-amber-500' : 'border-t-gray-900'
+                  }`}
+                >
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        {kpi.label}
+                      </span>
+                      <span className="rounded-md bg-gray-100 p-1.5 dark:bg-gray-800">
+                        <Icon className={`h-4 w-4 ${kpi.tone}`} />
+                      </span>
+                    </div>
+                    <p className={`mt-3 text-2xl font-bold tracking-tight ${kpi.tone}`}>
+                      {kpi.value}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Alerts List */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section className="space-y-3">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+          {t('alerts')}
+        </h2>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Commandes en retard</CardTitle>
-              <CardDescription>Suivi immédiat requis auprès des ateliers</CardDescription>
+              <CardTitle className="text-base">{t('lateOrders')}</CardTitle>
+              <CardDescription>{t('lateOrdersDesc')}</CardDescription>
             </div>
             <Link href="/orders" className="text-xs font-semibold text-brand-red hover:underline inline-flex items-center gap-1">
-              Tout voir <ArrowRight className="h-3.5 w-3.5" />
+              {t('viewAll')} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </CardHeader>
           <CardContent>
             {lateOrders.length === 0 ? (
               <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 <CheckCircle2 className="h-4 w-4" />
-                Aucune commande en retard actuellement.
+                {t('noLateOrders')}
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
@@ -252,18 +269,18 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Documents expirants (≤ 30 jours)</CardTitle>
-              <CardDescription>RNE, Patente, CNSS et assurances ateliers</CardDescription>
+              <CardTitle className="text-base">{t('expiringDocs')}</CardTitle>
+              <CardDescription>{t('expiringDocsDesc')}</CardDescription>
             </div>
             <Link href="/subcontractors" className="text-xs font-semibold text-brand-red hover:underline inline-flex items-center gap-1">
-              Sous-traitants <ArrowRight className="h-3.5 w-3.5" />
+              {tNav('subcontractors')} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </CardHeader>
           <CardContent>
             {expiringDocs.length === 0 ? (
               <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 <CheckCircle2 className="h-4 w-4" />
-                Tous les documents administratifs sont à jour.
+                {t('allDocsUpToDate')}
               </div>
             ) : (
               <div className="divide-y divide-gray-100">
@@ -291,7 +308,8 @@ export default async function DashboardPage() {
             )}
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </section>
 
       {/* Analytics Charts */}
       <DashboardCharts

@@ -5,6 +5,11 @@
     "announcement": "Impression Logo disponible • Suivi Sous-traitants Tenue Pro"
   },
   "nav": {
+    "groupOverview": "Pilotage",
+    "groupOperations": "Opérations",
+    "groupQualityStock": "Stock & Qualité",
+    "groupFinance": "Finances & Rapports",
+    "groupSystem": "Système",
     "dashboard": "Tableau de bord",
     "subcontractors": "Sous-traitants",
     "orders": "Commandes",
