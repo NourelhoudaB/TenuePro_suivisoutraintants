@@ -27,15 +27,16 @@ export async function middleware(request: NextRequest) {
   }
 
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  const isHttps =
-    request.nextUrl.protocol === 'https:' ||
-    request.headers.get('x-forwarded-proto') === 'https';
+  const hasSecureCookie = request.cookies.has('__Secure-authjs.session-token');
+  const hasPlainCookie = request.cookies.has('authjs.session-token');
 
-  const token = await getToken({
-    req: request,
-    secret,
-    secureCookie: isHttps,
-  });
+  let token = null;
+  if (hasSecureCookie) {
+    token = await getToken({ req: request, secret, secureCookie: true });
+  }
+  if (!token && hasPlainCookie) {
+    token = await getToken({ req: request, secret, secureCookie: false });
+  }
 
   // Unauthenticated -> redirect to /login (or 401 for API)
   if (!token) {
