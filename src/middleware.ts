@@ -27,10 +27,14 @@ export async function middleware(request: NextRequest) {
   }
 
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  const isHttps =
+    request.nextUrl.protocol === 'https:' ||
+    request.headers.get('x-forwarded-proto') === 'https';
+
   const token = await getToken({
     req: request,
     secret,
-    secureCookie: request.nextUrl.protocol === 'https:',
+    secureCookie: isHttps,
   });
 
   // Unauthenticated -> redirect to /login (or 401 for API)
